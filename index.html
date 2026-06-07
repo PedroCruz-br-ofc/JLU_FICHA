@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ficha Online JLU RPG</title>
+    <script>
+      (() => {
+        try {
+          if (localStorage.getItem("jluFichaOnline.theme") === "dark") {
+            document.documentElement.dataset.theme = "dark";
+          }
+          const savedColors = JSON.parse(localStorage.getItem("jluFichaOnline.colors") || "{}");
+          Object.entries(savedColors).forEach(([name, value]) => {
+            document.documentElement.style.setProperty(name, value);
+          });
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/jlu-logo.png" alt="Justice League Unlimited The Roleplaying Game">
+      </div>
+
+      <div class="hero-name-block">
+        <label for="heroName">Nome do Herói</label>
+        <input id="heroName" data-field="heroName" autocomplete="off">
+      </div>
+
+      <div class="toolbar" aria-label="Ações da ficha">
+        <label class="theme-toggle" for="themeToggle">
+          <input id="themeToggle" type="checkbox">
+          <span class="theme-switch" aria-hidden="true"></span>
+          <span class="theme-label">Dark</span>
+        </label>
+        <button type="button" class="tool-button" id="printSheet">Imprimir</button>
+        <button type="button" class="tool-button" id="exportSheet">Exportar</button>
+        <button type="button" class="tool-button" id="importSheet">Importar</button>
+        <button type="button" class="tool-button danger" id="clearSheet">Limpar</button>
+        <input id="importFile" type="file" accept="application/json" hidden>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <nav class="tabs" aria-label="Páginas da ficha">
+        <button type="button" class="tab is-active" data-tab="principal">Principal</button>
+        <button type="button" class="tab" data-tab="capacidades">Capacidades</button>
+        <button type="button" class="tab" data-tab="fastplay">FastPlay</button>
+        <button type="button" class="tab" data-tab="cores">Cores</button>
+        <span class="save-state" id="saveState">Salvo</span>
+      </nav>
+
+      <section class="pane is-active" id="principal" data-pane="principal">
+        <div class="sheet-grid">
+          <section class="sheet-panel identity-panel">
+            <div class="section-title">Identidade</div>
+            <div class="line-fields">
+              <label>
+                <span>Nome</span>
+                <input data-field="playerName" autocomplete="off">
+              </label>
+              <label>
+                <span>Identidade secreta</span>
+                <input data-field="secretIdentity" autocomplete="off">
+              </label>
+            </div>
+
+            <div class="tier-row" role="radiogroup" aria-label="Tier">
+              <span class="tier-title">Tier</span>
+              <label class="tier-dot">
+                <input type="radio" name="tier" value="D" data-field="tier">
+                <span>D</span>
+              </label>
+              <label class="tier-dot">
+                <input type="radio" name="tier" value="C" data-field="tier">
+                <span>C</span>
+              </label>
+              <label class="tier-dot">
+                <input type="radio" name="tier" value="B" data-field="tier">
+                <span>B</span>
+              </label>
+              <label class="tier-dot">
+                <input type="radio" name="tier" value="A" data-field="tier">
+                <span>A</span>
+              </label>
+              <label class="tier-dot">
+                <input type="radio" name="tier" value="S" data-field="tier">
+                <span>S</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="sheet-panel pax-panel">
+            <div class="section-title">PAX</div>
+            <div class="metric-grid three">
+              <label>
+                <span>Total</span>
+                <input type="number" min="0" step="1" data-field="paxTotal">
+              </label>
+              <div class="readonly-field">
+                <span>Gastos</span>
+                <output id="paxSpent">0</output>
+              </div>
+              <div class="readonly-field">
+                <span>Disponíveis</span>
+                <output id="paxAvailable">0</output>
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet-panel origin-panel">
+            <div class="section-title">Origem</div>
+            <textarea data-field="origin" rows="6"></textarea>
+          </section>
+
+          <section class="sheet-panel attributes-panel">
+            <div class="section-title with-note">
+              <span>Atributos / Modificador</span>
+              <small>5 PAX = +3</small>
+            </div>
+            <div class="attribute-head">
+              <span></span>
+              <span>Total</span>
+              <span>Mod</span>
+            </div>
+            <div class="attribute-list">
+              <label class="attribute-row">
+                <span>Potência</span>
+                <input type="number" step="1" data-field="attrPowerTotal">
+                <input type="number" step="1" data-field="attrPowerMod">
+              </label>
+              <label class="attribute-row">
+                <span>Precisão</span>
+                <input type="number" step="1" data-field="attrPrecisionTotal">
+                <input type="number" step="1" data-field="attrPrecisionMod">
+              </label>
+              <label class="attribute-row">
+                <span>Agilidade</span>
+                <input type="number" step="1" data-field="attrAgilityTotal">
+                <input type="number" step="1" data-field="attrAgilityMod">
+              </label>
+              <label class="attribute-row">
+                <span>Resistência</span>
+                <input type="number" step="1" data-field="attrResistanceTotal">
+                <input type="number" step="1" data-field="attrResistanceMod">
+              </label>
+              <label class="attribute-row">
+                <span>Mente</span>
+                <input type="number" step="1" data-field="attrMindTotal">
+                <input type="number" step="1" data-field="attrMindMod">
+              </label>
+              <label class="attribute-row">
+                <span>Espírito</span>
+                <input type="number" step="1" data-field="attrSpiritTotal">
+                <input type="number" step="1" data-field="attrSpiritMod">
+              </label>
+            </div>
+          </section>
+
+          <section class="sheet-panel determination-panel">
+            <div class="section-title">Determinação</div>
+            <div class="formula-grid">
+              <label>
+                <span>Base</span>
+                <input type="number" step="1" data-field="determinationBase">
+              </label>
+              <div class="operator">+</div>
+              <div class="readonly-field compact">
+                <span>Mod espírito</span>
+                <output id="spiritMod">0</output>
+              </div>
+              <div class="operator">+</div>
+              <label>
+                <span>Comprado</span>
+                <input type="number" step="1" data-field="determinationBought">
+              </label>
+              <div class="operator">=</div>
+              <div class="readonly-field compact">
+                <span>Total</span>
+                <output id="determinationTotal">0</output>
+              </div>
+            </div>
+            <label class="wide-field">
+              <span>Determinação atual</span>
+              <input type="number" step="1" data-field="determinationCurrent">
+            </label>
+          </section>
+
+          <section class="sheet-panel conditions-panel">
+            <div class="section-title">Condições</div>
+            <div class="conditions">
+              <label><input type="checkbox" data-field="condExtra"><span>Extra</span></label>
+              <label><input type="checkbox" data-field="condTired"><span>Cansado</span></label>
+              <label><input type="checkbox" data-field="condScratched"><span>Arranhado <b>-1</b></span></label>
+              <label><input type="checkbox" data-field="condHurt"><span>Ferido <b>-2</b></span></label>
+              <label><input type="checkbox" data-field="condBadlyHurt"><span>Gravemente ferido <b>-4</b></span></label>
+              <label><input type="checkbox" data-field="condDefeated"><span>Derrotado <b>X</b></span></label>
+            </div>
+            <div class="condition-result">
+              <span>Penalidade</span>
+              <output id="conditionPenalty">0</output>
+            </div>
+          </section>
+
+          <section class="sheet-panel combat-panel">
+            <div class="section-title">Combate</div>
+            <div class="combat-stack">
+              <div class="combat-formula">
+                <h3>Bônus de Ataque</h3>
+                <label><span>Base</span><input type="number" step="1" data-field="attackBase"></label>
+                <div class="operator">+</div>
+                <div class="readonly-field compact"><span>Prec</span><output id="attackPrecision">0</output></div>
+                <div class="operator">+</div>
+                <label><span>Mod</span><input type="number" step="1" data-field="attackMod"></label>
+                <div class="operator">=</div>
+                <div class="readonly-field compact"><span>Total</span><output id="attackTotal">0</output></div>
+              </div>
+
+              <div class="combat-formula">
+                <h3>Defesa</h3>
+                <label><span>Base</span><input type="number" step="1" data-field="defenseBase"></label>
+                <div class="operator">+</div>
+                <div class="readonly-field compact"><span>Resist</span><output id="defenseResistance">0</output></div>
+                <div class="operator">+</div>
+                <label><span>Mod</span><input type="number" step="1" data-field="defenseMod"></label>
+                <div class="operator">=</div>
+                <div class="readonly-field compact"><span>Total</span><output id="defenseTotal">0</output></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet-panel damage-panel">
+            <div class="section-title">Dano</div>
+            <div class="dice-row" role="radiogroup" aria-label="Dado de dano">
+              <label><input type="radio" name="damageDie" value="d6" data-field="damageDie"><span>D6</span></label>
+              <label><input type="radio" name="damageDie" value="d8" data-field="damageDie"><span>D8</span></label>
+              <label><input type="radio" name="damageDie" value="d12" data-field="damageDie"><span>D12</span></label>
+            </div>
+            <div class="metric-grid two">
+              <label>
+                <span>Dano por</span>
+                <select data-field="damageSource">
+                  <option value="power">Potência</option>
+                  <option value="spirit">Espírito</option>
+                </select>
+              </label>
+              <label>
+                <span>Bônus</span>
+                <input type="number" step="1" data-field="damageBonus">
+              </label>
+            </div>
+            <div class="readonly-field total-damage">
+              <span>Dano total</span>
+              <output id="damageTotal">0</output>
+            </div>
+          </section>
+
+          <section class="sheet-panel reduction-panel">
+            <div class="section-title">Redução de Dano</div>
+            <input type="number" step="1" data-field="damageReduction">
+          </section>
+
+          <section class="sheet-panel archetype-panel">
+            <div class="section-title">Arquétipo</div>
+            <textarea data-field="archetype" rows="10"></textarea>
+          </section>
+
+          <section class="sheet-panel notes-panel">
+            <div class="note-block">
+              <div class="section-title">Limitação</div>
+              <textarea data-field="limitation" rows="8"></textarea>
+            </div>
+            <div class="note-block">
+              <div class="section-title with-note">
+                <span>Traço</span>
+                <small>4 / 6 / 12 PAX</small>
+              </div>
+              <textarea data-field="trait" rows="8"></textarea>
+            </div>
+            <div class="note-block">
+              <div class="section-title with-note">
+                <span>Conhecimento</span>
+                <small>4 PAX</small>
+              </div>
+              <textarea data-field="knowledge" rows="8"></textarea>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="pane" id="capacidades" data-pane="capacidades">
+        <section class="sheet-panel powers-panel">
+          <div class="section-title with-note">
+            <span>Capacidades Heroicas</span>
+            <small><output id="powersPax">0</output> PAX gastos</small>
+          </div>
+          <div class="powers-table-wrap">
+            <table class="powers-table">
+              <thead>
+                <tr>
+                  <th>Nome do poder, treinamento marcial, tecnologia</th>
+                  <th>PAX gastos</th>
+                  <th aria-label="Remover"></th>
+                </tr>
+              </thead>
+              <tbody id="powerRows"></tbody>
+            </table>
+          </div>
+          <button type="button" class="add-row" id="addPower">Nova linha</button>
+        </section>
+      </section>
+
+      <section class="pane" id="fastplay" data-pane="fastplay">
+        <section class="sheet-panel pdf-panel">
+          <div class="section-title with-note">
+            <span>Jlurpg FastPlay</span>
+            <small>PDF</small>
+          </div>
+          <div class="pdf-actions">
+            <a class="pdf-button" href="assets/jlurpg-fastplay.pdf" target="_blank" rel="noreferrer">Abrir PDF</a>
+            <a class="pdf-button" href="assets/jlurpg-fastplay.pdf" download>Baixar PDF</a>
+          </div>
+          <object class="pdf-viewer" data="assets/jlurpg-fastplay.pdf" type="application/pdf">
+            <a href="assets/jlurpg-fastplay.pdf" target="_blank" rel="noreferrer">Abrir PDF</a>
+          </object>
+        </section>
+      </section>
+
+      <section class="pane" id="cores" data-pane="cores">
+        <section class="sheet-panel color-panel">
+          <div class="section-title with-note">
+            <span>Cores da Ficha</span>
+            <small>Personalizar</small>
+          </div>
+
+          <div class="color-actions">
+            <button type="button" class="tool-button" id="resetColors">Restaurar padrão</button>
+            <button type="button" class="tool-button" id="contrastColors">Alto contraste</button>
+          </div>
+
+          <div class="color-grid" id="colorControls">
+            <label class="color-control">
+              <span>Fundo da página</span>
+              <input type="color" data-color-var="--paper">
+            </label>
+            <label class="color-control">
+              <span>Fundo dos painéis</span>
+              <input type="color" data-color-var="--sheet">
+            </label>
+            <label class="color-control">
+              <span>Texto e linhas fortes</span>
+              <input type="color" data-color-var="--ink">
+            </label>
+            <label class="color-control">
+              <span>Bordas principais</span>
+              <input type="color" data-color-var="--line">
+            </label>
+            <label class="color-control">
+              <span>Texto secundário</span>
+              <input type="color" data-color-var="--muted">
+            </label>
+            <label class="color-control">
+              <span>Linhas finas</span>
+              <input type="color" data-color-var="--soft-line">
+            </label>
+            <label class="color-control">
+              <span>Campos editáveis</span>
+              <input type="color" data-color-var="--field">
+            </label>
+            <label class="color-control">
+              <span>Campos calculados</span>
+              <input type="color" data-color-var="--field-focus">
+            </label>
+            <label class="color-control">
+              <span>Caixas marcáveis</span>
+              <input type="color" data-color-var="--choice">
+            </label>
+            <label class="color-control">
+              <span>Botões e barras</span>
+              <input type="color" data-color-var="--button">
+            </label>
+            <label class="color-control">
+              <span>Texto dos botões</span>
+              <input type="color" data-color-var="--button-ink">
+            </label>
+            <label class="color-control">
+              <span>Destaque</span>
+              <input type="color" data-color-var="--cool">
+            </label>
+            <label class="color-control">
+              <span>Alerta e ferimentos</span>
+              <input type="color" data-color-var="--accent">
+            </label>
+            <label class="color-control">
+              <span>Foco dos campos</span>
+              <input type="color" data-color-var="--warn">
+            </label>
+            <label class="color-control">
+              <span>Linha ativa da tabela</span>
+              <input type="color" data-color-var="--table-focus">
+            </label>
+            <label class="color-control">
+              <span>Sombra dos painéis</span>
+              <input type="color" data-color-var="--shadow">
+            </label>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <template id="powerRowTemplate">
+      <tr>
+        <td><input class="power-name" autocomplete="off"></td>
+        <td><input class="power-pax" type="number" min="0" step="1"></td>
+        <td><button type="button" class="remove-row" aria-label="Remover linha">×</button></td>
+      </tr>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
